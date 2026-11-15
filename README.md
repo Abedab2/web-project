@@ -55,9 +55,3 @@ The React app (React + Tailwind CSS) will be added to this repository after Exer
 - [ ] **React implementation:** five screens, the Create Group form saved through the course API, filterable group list, responsive layout
 - [ ] **Final submission**
 
-## Working together
-
-1. **Before you start:** click **Sync Changes** in VS Code's Source Control view to get your teammates' latest work.
-2. **After a change:** write a short commit message (for example "Update persona"), then click **Commit**.
-3. **Upload:** click **Sync Changes** again.
-4. **Avoid conflicts:** don't edit the same file as a teammate at the same time. Word files can't be merged, so only one person should edit the `.docx` at a time.
