@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "StudyWith – Exercise 3",
+    "description": "POST saves to MySQL; GET /api/groups, /api/groups/open, /api/courses and /api/courses/popular read from MySQL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST - Save a study group in MySQL",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Normalization & ER diagrams – past exams\",\n  \"courseId\": 5,\n  \"organizer\": \"Maya Cohen\",\n  \"date\": \"2026-12-20\",\n  \"startTime\": \"18:30\",\n  \"endTime\": \"20:30\",\n  \"meetingType\": \"On campus\",\n  \"location\": \"Library, group room 3\",\n  \"level\": \"Exam practice\",\n  \"maxMembers\": 5\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "http://localhost:3000/api/groups"
+      }
+    },
+    {
+      "name": "GET - All the study groups from MySQL",
+      "request": { "method": "GET", "url": "http://localhost:3000/api/groups" }
+    },
+    {
+      "name": "GET - Study groups with free spots from MySQL",
+      "request": { "method": "GET", "url": "http://localhost:3000/api/groups/open" }
+    },
+    {
+      "name": "POST - Save a course in MySQL",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Operating Systems\",\n  \"year\": 2,\n  \"popular\": false\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "http://localhost:3000/api/courses"
+      }
+    },
+    {
+      "name": "GET - All the courses from MySQL",
+      "request": { "method": "GET", "url": "http://localhost:3000/api/courses" }
+    },
+    {
+      "name": "GET - Popular courses from MySQL",
+      "request": { "method": "GET", "url": "http://localhost:3000/api/courses/popular" }
+    }
+  ]
+}

@@ -1,4 +1,7 @@
-// Fixed data in memory for now; in later lessons it will come from MySQL
+const Group = require('../models/groups');
+
+// Fixed data in memory, used only by the functions that still don't work with MySQL:
+// search, by id, update and delete. Like in the lecture 6 example, they move to the database in later lessons.
 const groups = [
   { id: 1, title: 'Trees & heaps from scratch', courseId: 1, organizer: 'Lina Haddad', date: '2026-11-08', startTime: '18:00', endTime: '20:00', meetingType: 'On campus', location: 'Building B, room 204', level: 'Getting started', maxMembers: 6, membersCount: 5 },
   { id: 2, title: 'Use cases & UML diagrams', courseId: 2, organizer: 'Daniel Mizrahi', date: '2026-11-09', startTime: '20:00', endTime: '21:30', meetingType: 'Online', location: 'Google Meet', level: 'Reviewing', maxMembers: 8, membersCount: 2 },
@@ -8,15 +11,29 @@ const groups = [
   { id: 6, title: 'SQL joins & subqueries', courseId: 5, organizer: 'Omer Ben-David', date: '2026-11-12', startTime: '17:30', endTime: '19:30', meetingType: 'On campus', location: 'Library, group room 2', level: 'Reviewing', maxMembers: 5, membersCount: 3 }
 ];
 
-// GET /api/groups – all the study groups
-exports.getGroups = (req, res) => {
-  res.json(groups);
+// True when the value is text that isn't empty
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
+// GET /api/groups – all the study groups, from MySQL
+exports.getGroups = async (req, res) => {
+  try {
+    const groupsFromDb = await Group.getAll();
+    res.status(200).json(groupsFromDb);
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
+  }
 };
 
-// GET /api/groups/open – the study groups that still have free spots
-exports.getOpenGroups = (req, res) => {
-  const openGroups = groups.filter((g) => g.membersCount < g.maxMembers);
-  res.json(openGroups);
+// GET /api/groups/open – the study groups that still have free spots, from MySQL
+exports.getOpenGroups = async (req, res) => {
+  try {
+    const openGroups = await Group.getOpen();
+    res.status(200).json(openGroups);
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
+  }
 };
 
 // GET /api/groups/search?courseId=3 – search the study groups of one course
@@ -39,10 +56,32 @@ exports.getById = (req, res) => {
   res.json(group);
 };
 
-// POST /api/groups – add a study group
-// Nothing is saved yet, so for now it returns all the study groups
-exports.addGroup = (req, res) => {
-  res.json(groups);
+// POST /api/groups – save a new study group in MySQL
+exports.addGroup = async (req, res) => {
+  const { title, courseId, organizer, date, startTime, endTime, meetingType, location, level, maxMembers } = req.body || {};
+
+  // Simple checks for now; more detailed validation comes later in the course
+  if (!isText(title) || !isText(organizer) || !isText(date) || !isText(startTime) || !isText(endTime) ||
+      !isText(meetingType) || !isText(location) || !isText(level) ||
+      !Number.isInteger(courseId) || courseId < 1 ||
+      !Number.isInteger(maxMembers) || maxMembers < 2 || maxMembers > 10) {
+    return res.status(400).json({
+      message: 'Fill in title, courseId, organizer, date, startTime, endTime, meetingType, location, level and maxMembers (between 2 and 10)'
+    });
+  }
+
+  try {
+    const group = new Group(title.trim(), courseId, organizer.trim(), date, startTime, endTime,
+      meetingType.trim(), location.trim(), level.trim(), maxMembers);
+    const insertedId = await group.save();
+    res.status(201).json({
+      message: 'Group saved successfully',
+      insertedId
+    });
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
+  }
 };
 
 // PUT /api/groups/:id – update a study group

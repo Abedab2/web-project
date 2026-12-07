@@ -1,8 +1,13 @@
+// Read the settings in the .env file (the MySQL connection details)
+require('dotenv').config();
 const express = require('express');
 const app = express();
 
 const groupRoutes = require('./routes/groups');
 const courseRoutes = require('./routes/courses');
+
+// Read the JSON sent in the body of a POST request (for example from Postman)
+app.use(express.json());
 
 // Home page
 app.get('/', (req, res) => {
@@ -30,6 +35,7 @@ app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
 
-app.listen(3000, () => {
-  console.log('StudyWith server is running on http://localhost:3000');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`StudyWith server is running on http://localhost:${PORT}`);
 });
